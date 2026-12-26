@@ -1,0 +1,1 @@
+window.WOLF_FIREBASE = { apiKey: 'AIzaSyDu0ui7IJliVWeclW1RsAAw433D7v5gRPI', authDomain: 'wolfsweg-97dbe.firebaseapp.com', projectId: 'wolfsweg-97dbe' };
