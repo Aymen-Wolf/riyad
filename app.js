@@ -123,7 +123,7 @@ function bindCloud(after) {
 }
 
 /* ---------- Navigation ---------- */
-const NAV = [['home', '🏠', 'الرئيسية'], ['search', '🔎', 'البحث'], ['lib', '📚', 'المكتبة'], ['quran', '📖', 'القرآن'], ['work', '🕌', 'خطبي ودروسي'], ['more', '☰', 'المزيد']];
+const NAV = [['home', '🏠', 'الرئيسية'], ['search', '🔎', 'البحث'], ['lib', '📚', 'المكتبة'], ['quran', '📖', 'القرآن'], ['work', '🕌', 'خطبي'], ['more', '☰', 'المزيد']];
 function navHtml() { const h = location.hash.split('/')[0].slice(1) || 'home'; return NAV.map(([k, i, t]) => `<a href="#${k}" class="${h === k ? 'on' : ''}"><i>${i}</i>${t}</a>`).join('') }
 function route() {
   $('#tabs').innerHTML = navHtml(); $('#side').innerHTML = navHtml(); window.speechSynthesis && speechSynthesis.cancel();
