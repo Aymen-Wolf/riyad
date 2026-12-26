@@ -70,3 +70,9 @@ header#top.hide{transform:translateY(-100%)}
 .brand small{display:none}
 .ib{width:36px;height:36px;font-size:20px}
 @media (min-width:900px){.brand small{display:block}header#top.hide{transform:none}}
+/* Vollbild wie Wolfsweg: Abstand oben für Kamera/Notch, unten für die Wischleiste */
+@media (display-mode: fullscreen){
+  header#top{padding-top:calc(max(env(safe-area-inset-top),28px) + 4px)}
+  nav#tabs{height:calc(62px + max(env(safe-area-inset-bottom),10px));padding-bottom:max(env(safe-area-inset-bottom),10px)}
+  body{padding-bottom:calc(72px + max(env(safe-area-inset-bottom),10px))}
+}
