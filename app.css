@@ -62,3 +62,11 @@ nav#tabs a.on i{background:color-mix(in srgb,var(--g2) 22%,transparent)}
 nav#tabs a:active i{transform:scale(.92)}
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 @media (min-width:900px){body{padding-bottom:0}}
+/* Obere Leiste schmal wie eine App; beim Scrollen nach unten verschwindet sie */
+header#top{padding:6px 12px;padding-top:calc(6px + env(safe-area-inset-top));transition:transform .25s}
+header#top.hide{transform:translateY(-100%)}
+.brand img{width:30px;height:30px;border-radius:8px}
+.brand b{font-size:18px}
+.brand small{display:none}
+.ib{width:36px;height:36px;font-size:20px}
+@media (min-width:900px){.brand small{display:block}header#top.hide{transform:none}}

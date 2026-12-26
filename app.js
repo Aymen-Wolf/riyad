@@ -52,13 +52,15 @@ const srcText = (b, v, p) => `${b.title} – ${b.author}${b.vols > 1 ? ` – ج$
 const bookCache = new Map();
 async function getBook(id) {
   if (bookCache.has(id)) return bookCache.get(id);
-  const r = await fetch('books/' + id + '.json'); if (!r.ok) throw new Error('offline');
+  const r = await fetch(bookUrl(id)); if (!r.ok) throw new Error('offline');
   const d = await r.json(); bookCache.clear(); bookCache.set(id, d); return d;
 }
-async function isCached(id) { try { const c = await caches.open('riyad-books'); return !!(await c.match('books/' + id + '.json')) } catch (e) { return false } }
+const bookUrl = id => { const b = bookById(id); return 'books/' + id + '.json' + (b && b.v ? '?v=' + b.v : '') };
+async function isCached(id) { try { const c = await caches.open('riyad-books'); return !!(await c.match(bookUrl(id))) } catch (e) { return false } }
+async function cleanBooks() { try { const c = await caches.open('riyad-books'), ok = new Set(BOOKS.map(b => bookUrl(b.id))); for (const r of await c.keys()) { const u = new URL(r.url); const k = u.pathname.split('/').slice(-2).join('/') + u.search; if (!ok.has(k)) await c.delete(r) } } catch (e) { } }
 async function downloadBook(id, bar) {
-  const c = await caches.open('riyad-books'); const r = await fetch('books/' + id + '.json', { cache: 'reload' });
-  if (!r.ok) throw new Error('net'); await c.put('books/' + id + '.json', r.clone()); if (bar) bar.style.width = '100%'; return true;
+  const c = await caches.open('riyad-books'); const r = await fetch(bookUrl(id), { cache: 'reload' });
+  if (!r.ok) throw new Error('net'); await c.put(bookUrl(id), r.clone()); if (bar) bar.style.width = '100%'; return true;
 }
 
 
@@ -214,7 +216,7 @@ function runSearch(q, ids) {
     if (m.missing) { lastSearch.res[m.book] = { missing: true }; renderGroups(); return }
     if (m.count) { lastSearch.res[m.book] = m; renderGroups() }
   };
-  worker.postMessage({ q, books: ids, id: sid, max: 400 });
+  worker.postMessage({ q, books: ids, id: sid, max: 400, ver: Object.fromEntries(BOOKS.map(b => [b.id, b.v])) });
 }
 function renderGroups() {
   const g = $('#sgroups'); if (!g) return; const re = hlRe(lastSearch.terms.length ? lastSearch.terms : normAr(lastSearch.q).split(/\s+/));
@@ -384,7 +386,7 @@ function viewDoc(id) {
     } else {
       if (!worker) worker = new Worker('search.worker.js'); const sid = uid(); box.innerHTML = 'جارٍ البحث…'; const acc = [];
       worker.onmessage = ev => { const m = ev.data; if (m.id !== sid) return; if (m.count) { const b = bookById(m.book); m.hits.slice(0, 8).forEach(h => acc.push(`<div class="res"><div class="src">${E(srcText(b, h.v, h.p))}</div><div class="tx">${E(h.snip)}</div><div class="row"><button class="btn s gold" data-bk="${m.book}" data-i="${h.i}">أدرج</button><a class="btn s o" href="#read/${m.book}/${h.i}" target="_blank">افتح</a></div></div>`)); box.innerHTML = acc.join('') } if (m.done) { if (!acc.length) box.innerHTML = 'لا نتائج في الكتب.'; box.insertAdjacentHTML('beforeend', webBox(q, !acc.length)) } };
-      worker.postMessage({ q, books: scopeIds(), id: sid, max: 50 });
+      worker.postMessage({ q, books: scopeIds(), id: sid, max: 50, ver: Object.fromEntries(BOOKS.map(b => [b.id, b.v])) });
     }
   };
   $('#wres').onclick = async e => {
@@ -520,7 +522,9 @@ function viewAbout() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   try { BOOKS = await (await fetch('books/index.json')).json() } catch (e) { BOOKS = [] }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
-  route(); autoLoc();
+  route(); autoLoc(); cleanBooks();
   Cloud.back().then(() => Cloud.sync());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') Cloud.sync(); else Cloud.user() && Cloud.sync(true) });
 })();
+/* Kopfzeile beim Lesen ausblenden, beim Hochscrollen zeigen */
+(() => { let y0 = 0; addEventListener('scroll', () => { const y = scrollY, h = $('#top'); if (!h) return; if (y > y0 + 8 && y > 60) h.classList.add('hide'); else if (y < y0 - 8 || y < 60) h.classList.remove('hide'); y0 = y }, { passive: true }); addEventListener('hashchange', () => $('#top') && $('#top').classList.remove('hide')) })();

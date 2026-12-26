@@ -5,7 +5,7 @@ function norm(s) {
 }
 async function load(id) {
   if (NORM.has(id)) return NORM.get(id);
-  const r = await fetch('books/' + id + '.json'); if (!r.ok) throw new Error('nf');
+  const r = await fetch('books/' + id + '.json' + (VER[id] ? '?v=' + VER[id] : '')); if (!r.ok) throw new Error('nf');
   const d = await r.json();
   const n = d.pages.map(p => norm(p[2]));
   const x = { pages: d.pages, n };
@@ -14,8 +14,9 @@ async function load(id) {
   return x;
 }
 let job = 0;
+let VER = {};
 onmessage = async e => {
-  const { q, books, id, max } = e.data; const my = ++job;
+  const { q, books, id, max } = e.data; if (e.data.ver) VER = e.data.ver; const my = ++job;
   let phrase = null, words = [];
   const qq = q.trim();
   const m = qq.match(/^["«](.+)["»]$/);
